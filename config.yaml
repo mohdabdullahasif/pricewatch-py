@@ -1,0 +1,34 @@
+database_url: ${DATABASE_URL:-sqlite:///pricewatch.db}
+user_agent: "PriceWatch/0.1 (+https://github.com/mohdabdullahasif/pricewatch-py)"
+cache_dir: ".cache/http"
+cache_ttl_seconds: 3600
+request_timeout_seconds: 10.0
+max_retries: 3
+concurrency: 5
+
+sites:
+  - name: books
+    base_url: https://books.toscrape.com
+    start_url: https://books.toscrape.com/catalogue/page-1.html
+    parser: books_toscrape
+    rate_limit_rps: 2.0
+    max_pages: 5
+    enabled: true
+
+schedule:
+  interval_hours: 6
+
+alerts:
+  drop_threshold_pct: 10.0
+  dedupe_window_hours: 24
+  telegram_bot_token: ${TELEGRAM_BOT_TOKEN:-}
+  telegram_chat_id: ${TELEGRAM_CHAT_ID:-}
+  smtp_host: ${SMTP_HOST:-}
+  smtp_port: ${SMTP_PORT:-587}
+  smtp_user: ${SMTP_USER:-}
+  smtp_password: ${SMTP_PASSWORD:-}
+  email_to: ${ALERT_EMAIL_TO:-}
+
+watchlist:
+  - title_contains: "A Light in the Attic"
+    target_price: 55.0

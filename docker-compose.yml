@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pricewatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pricewatch}
+      POSTGRES_DB: pricewatch
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pricewatch"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://pricewatch:${POSTGRES_PASSWORD:-pricewatch}@db:5432/pricewatch
+    ports:
+      - "8000:8000"
+
+  scheduler:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://pricewatch:${POSTGRES_PASSWORD:-pricewatch}@db:5432/pricewatch
+    command: ["pricewatch", "schedule"]
